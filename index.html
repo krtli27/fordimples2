@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Valentine's Day surprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #ff4fa6;
+            --pink-light: #ffb6c1;
+            --pink-bg: #ffe6f2;
+            --white-glass: rgba(255, 255, 255, 0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: radial-gradient(circle at 20% 0%, rgba(255,105,180,0.15), transparent 50%),
+                        radial-gradient(circle at 80% 100%, rgba(255,182,193,0.2), transparent 50%),
+                        var(--pink-bg);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            background: var(--white-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-family: 'Playfair Display', serif; color: var(--pink-primary); font-size: 2.2rem; margin-bottom: 10px; }
+        .subtitle { color: var(--pink-light); font-weight: 500; margin-bottom: 25px; font-size: 1.1rem; }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid var(--pink-light);
+            outline: none;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--pink-primary), var(--pink-light));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 10px 20px rgba(255, 79, 166, 0.3);
+        }
+
+        button:hover { transform: translateY(-2px); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover { transform: scale(1.05); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .menu-item img { width: 100%; border-radius: 10px; margin-bottom: 10px; }
+        .menu-item p { font-size: 0.8rem; font-weight: bold; color: var(--pink-primary); }
+
+        .scroll-list {
+            max-height: 400px;
+            overflow-y: auto;
+            text-align: left;
+            margin-top: 20px;
+            padding-right: 10px;
+        }
+
+        .list-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            border: 1px solid #ffeef5;
+            cursor: pointer;
+        }
+
+        .list-header { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+        .heart-icon { color: var(--pink-light); font-size: 1.2rem; }
+        .extra-content { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #fff0f5; font-size: 0.9rem; color: #666; }
+        .list-item.open .extra-content { display: block; }
+
+        .sticker { width: 120px; margin: 0 auto 20px; display: block; }
+
+        /* Popup modal styles */
+        .popup {
+            display: none; /* hidden by default */
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .popup.show { display: flex; }
+
+        .popup-content {
+            background: var(--white-glass);
+            padding: 18px;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .popup-img { width: 220px; max-width: 100%; display: block; margin: 0 auto 12px; border-radius: 10px; }
+        .close-popup {
+            margin-top: 8px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff6ea8, #ffb6c1);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: PASSWORD -->
+    <div id="page-password" class="page active">
+        <h1>Enter Password...</h1>
+        <img src="https://media.tenor.com/PfRW1cmW1PQAAAAi/dudu-hearts-gif.gif" class="sticker" alt="Hearts sticker">
+        <p style="color: #ccc; font-size: 0.8rem; margin-bottom: 10px;">hint: Anniversary</p>
+        <input type="password" id="pw-input" placeholder="Enter password" aria-label="Password">
+        <button id="pw-enter-btn">Enter</button>
+    </div>
+
+    <!-- PAGE 2: MENU -->
+    <div id="page-menu" class="page">
+        <h1>Menu</h1>
+        <p class="subtitle">these are for you...</p>
+        <div class="menu-grid">
+            <div class="menu-item" onclick="showPage('page-letter')">
+                <img src="https://media1.tenor.com/m/kAZyVfW7eKMAAAAC/i-wuv-you-i-luv-u.gif" alt="Letter GIF">
+                <p>A letter</p>
+            </div>
+            <div class="menu-item" onclick="showPage('page-bouquet')">
+                <img src="https://media.tenor.com/kVYPN27KtDwAAAAj/bear-love.gif" alt="Bouquet GIF">
+                <p>Know this...</p>
+            </div>
+            <div class="menu-item" onclick="showPage('page-question')">
+                <img src="https://media.tenor.com/GCQQPM9j6hsAAAAi/saltobears.gif" alt="Question GIF">
+                <p>A question</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: LETTER -->
+    <div id="page-letter" class="page">
+        <button onclick="showPage('page-menu')" style="margin-bottom: 20px; padding: 8px 15px;">Back</button>
+        <img src="https://media.tenor.com/30-YAHDySRIAAAAj/i-need-you.gif" class="sticker" alt="I need you sticker">
+        <div style="text-align: left; background: white; padding: 20px; border-radius: 20px; line-height: 1.6;">
+            <strong>Dear my dimples,</strong><br><br>
+            i made this silly little thing for you. I hope you like it or it makes you smile. I love you soo much... through quiet and louder days...deeper than your kiyut little dimples could ever actually show. 
+            You are my everything and I am so grateful to have you in my life and all the blessings you've brought with you ever since you came into my life. Thank you for being you and for loving me.<br><br>
+        </div>
+    </div>
+
+    <!-- PAGE 4: BOUQUET -->
+    <div id="page-bouquet" class="page">
+        <button onclick="showPage('page-menu')" style="margin-bottom: 20px; padding: 8px 15px;">Back</button>
+        <h1>just a few of those millions of reasons I Love You</h1>
+        <p class="subtitle">tap each box to reveal</p>
+        <div class="scroll-list">
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> your humor</div>
+                <div class="extra-content">because you're so silly and make me laugh and smile</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> you make me a better person</div>
+                <div class="extra-content">because you inspire me and make me want to work on myself</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> your ambition</div>
+                <div class="extra-content">because whatever you put on your mind you will do no matter what obstacle you'll face</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> your mind</div>
+                <div class="extra-content">because i admire the way you think and approach things</div>
+            </div>    
+            <div class="list-item" onclick="this.classList.toggle('open')">     
+                <div class="list-header"><span class="heart-icon">♥</span> your courage</div>
+                <div class="extra-content">even if things seem scary or unfamiliar you never give up but rather do your best and keep trying</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> your dimples(my weakness)</div>
+                <div class="extra-content">i don't think an explanation is needed im just week</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span> the way you care</div>
+                <div class="extra-content">i love how deeply you care about people and things around you even if you dont always show it</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span>your sleepyhead</div>
+                <div class="extra-content">i think it's just cute to me how much you love sleeping and even more than that i love when you start falling asleep and keep saying random things</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span>when you're excited about something</div>
+                <div class="extra-content">because when you're excited about something or talk about something you like your eyes are sparkling and you're so giddy i think it's kiyut</div>
+            </div>
+            <div class="list-item" onclick="this.classList.toggle('open')">
+                <div class="list-header"><span class="heart-icon">♥</span>simply just you being you</div>
+                <div class="extra-content">youre perfect just the way you are</div>
+            </div>    
+        </div>
+    </div>
+
+   <!-- PAGE 5: QUESTION -->
+    <div id="page-question" class="page">
+        <button onclick="showPage('page-menu')" style="margin-bottom: 20px; padding: 8px 15px;">Back</button>
+        <h1>Will you be my Valentine?</h1>
+        <img src="https://media1.tenor.com/m/TWKx0KFE0coAAAAC/kiss-bear.gif" class="sticker" alt="Kiss bear">
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <!-- replaced inline alert with ids so JS can open modals -->
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <!-- Popup Modal for Yes -->
+    <div id="popup-yes" class="popup" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="popup-content" role="document">
+            <img src="https://media.tenor.com/DJ19eFwo7qYAAAAi/my-lover.gif" alt="Popup Image" class="popup-img">
+            <button class="close-popup" type="button">Close</button>
+        </div>
+    </div>
+
+    <!-- Popup Modal for No -->
+    <div id="popup-no" class="popup" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="popup-content" role="document">
+            <img src="https://media.tenor.com/G3jaxDE73NIAAAAi/mimibubu.gif" alt="Popup Image No" class="popup-img">
+            <button class="close-popup" type="button">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function checkPassword() {
+            const val = document.getElementById('pw-input').value;
+            if (val === '040124') {
+                showPage('page-menu');
+            } else {
+                alert('Wrong password!');
+            }
+        }
+
+        // Wire up password Enter button
+        document.getElementById('pw-enter-btn').addEventListener('click', checkPassword);
+        document.getElementById('pw-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        // Popup logic
+        (function() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const popupYes = document.getElementById('popup-yes');
+            const popupNo = document.getElementById('popup-no');
+            const closeButtons = document.querySelectorAll('.close-popup');
+
+            function showPopup(popupEl) {
+                popupEl.classList.add('show');
+                popupEl.setAttribute('aria-hidden', 'false');
+                // move focus to the close button for accessibility
+                const closeBtn = popupEl.querySelector('.close-popup');
+                if (closeBtn) closeBtn.focus();
+            }
+
+            function hidePopup(popupEl) {
+                popupEl.classList.remove('show');
+                popupEl.setAttribute('aria-hidden', 'true');
+            }
+
+            yesBtn.addEventListener('click', function() {
+                showPopup(popupYes);
+            });
+
+            noBtn.addEventListener('click', function() {
+                showPopup(popupNo);
+            });
+
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const popup = e.currentTarget.closest('.popup');
+                    if (popup) hidePopup(popup);
+                });
+            });
+
+            // clicking on overlay (outside content) closes popup
+            [popupYes, popupNo].forEach(p => {
+                p.addEventListener('click', function(e) {
+                    if (e.target === p) hidePopup(p);
+                });
+            });
+
+            // close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    [popupYes, popupNo].forEach(p => {
+                        if (p.classList.contains('show')) hidePopup(p);
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
